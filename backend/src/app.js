@@ -7,6 +7,10 @@ const app = express();
 
 app.use(express.json({ limit: "1mb" }));
 
+app.get("/", (_req, res) => {
+    res.send("Hello World!");
+});
+
 app.use(routes);
 
 app.use(notFoundHandler);

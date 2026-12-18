@@ -1,0 +1,25 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: dlr-mongo-rs0
+    # Run on 27018 so it won't clash with any standalone MongoDB on 27017
+    command: ["mongod", "--port", "27018", "--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27018:27018"
+    volumes:
+      - dlr_mongo_data:/data/db
+    healthcheck:
+      test: >
+        mongosh --port 27018 --quiet --eval "
+        try {
+          if (rs.status().ok === 1) quit(0);
+        } catch (e) {}
+        quit(rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27018' }] }).ok ? 0 : 1);
+        "
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  dlr_mongo_data:

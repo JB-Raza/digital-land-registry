@@ -15,6 +15,7 @@ async function start() {
 
     const shutdown = async (signal) => {
         console.log(`${signal} received, closing server...`);
+        server.closeAllConnections?.();
         server.close(async () => {
             await disconnectDB();
             process.exit(0);

@@ -37,13 +37,13 @@ Eight weeks is a planning estimate for 3–5 hours per study day. Allow extra ti
 ### Development tasks
 
 - [ ] Set up TypeScript workspaces for Express, React and shared validation. Add lint, typecheck and test scripts.
-- [ ] Run MongoDB as a single-node replica set locally. Isolate test data and keep secrets out of Git.
+- [x] Run MongoDB as a single-node replica set locally. Isolate test data and keep secrets out of Git.
 - [ ] Add GET /health and a readiness check that pings MongoDB. Run checks in CI.
 
 ### Verify output
 
-- [ ] Stop MongoDB and confirm readiness returns 503. Restart and expect 200.
-- [ ] Abort a test transaction and confirm no document remains.
+- [x] Stop MongoDB and confirm readiness returns 503. Restart and expect 200.
+- [x] Abort a test transaction and confirm no document remains.
 
 ---
 
