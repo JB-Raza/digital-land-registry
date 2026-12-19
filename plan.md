@@ -2,7 +2,7 @@
 
 ## How to use this plan
 
-Start from an empty repository. Finish the API and automated checks in phases 1–9, build the React client in phases 10–11, then test and publish the demo. Tick a verification item only after observing the expected result. Keep passing tests in CI.
+Start from a simple MERN setup (`backend` in ESM JS + `node --test`, adding `frontend` in Phase 10). Finish and test each backend phase incrementally through Phase 9, build the React client in Phases 10–11, then verify end-to-end and publish the demo. Tick a verification item only after observing the expected result. Keep optional tooling (TypeScript workspaces, ESLint, CI) deferred unless needed later.
 
 **Scope** — One fictional district, 100 synthetic plots and simulated document checks. This portfolio demo has no legal effect. Use no real identities, deeds or payments. Defer parcel subdivision, government integrations and boundary edits after registration.
 
@@ -36,9 +36,9 @@ Eight weeks is a planning estimate for 3–5 hours per study day. Allow extra ti
 
 ### Development tasks
 
-- [ ] Set up TypeScript workspaces for Express, React and shared validation. Add lint, typecheck and test scripts.
-- [x] Run MongoDB as a single-node replica set locally. Isolate test data and keep secrets out of Git.
-- [ ] Add GET /health and a readiness check that pings MongoDB. Run checks in CI.
+- [x] Set up simple Express + Mongoose structure with central error handling, transaction helper and `npm test` (`node --test`). *(Optional later: TypeScript workspaces, lint/typecheck.)*
+- [x] Run MongoDB as a single-node replica set locally (`docker-compose.yml` on port 27018). Isolate test data (`MONGO_TEST_URI`) and keep secrets out of Git.
+- [x] Add `GET /health` and `GET /ready` that pings MongoDB. *(Optional later: run checks in CI.)*
 
 ### Verify output
 
@@ -53,9 +53,10 @@ Eight weeks is a planning estimate for 3–5 hours per study day. Allow extra ti
 
 ### Development tasks
 
-- [ ] Seed Ahmed, Ali and Sara as citizens plus separate surveyor, officer and approver accounts. Reserve admin for local setup. Assign every visitor a separate demo ID from the server session. Include it in all records, queries and unique keys from day one.
-- [ ] Hash passwords, use expiring HTTP-only sessions, protect writes against CSRF and throttle login attempts.
-- [ ] Add GET /me, login and logout. Check roles and record access on every protected route. Ignore client-supplied roles and actor IDs.
+- [ ] Use one expiring HTTP-only session shape (`{ demoId, userId, role }`) from day one so Phase 10 role switching and Phase 13 visitor isolation plug in without rewriting auth.
+- [ ] Seed (or lazily provision per `demoId`) Ahmed, Ali and Sara as citizens plus surveyor, officer and approver accounts. Reserve admin for local setup. Include `demoId` in all records, queries and unique keys.
+- [ ] Hash passwords, protect writes against CSRF and throttle login attempts. Add `GET /me`, login, logout and a dev/demo role-switch endpoint bound to the visitor's `demoId`. Check roles on every protected route and ignore client-supplied roles and actor IDs.
+- [ ] Add Phase 2 integration tests (`node --test`) and Postman requests as you build.
 
 ### Verify output
 
@@ -87,9 +88,9 @@ Eight weeks is a planning estimate for 3–5 hours per study day. Allow extra ti
 
 ### Development tasks
 
-- [ ] Accept one simple closed polygon per plot. Limit vertices and reject self-intersections, holes, zero area and coordinates outside the demo district.
-- [ ] Use longitude then latitude in GeoJSON. Normalize precision before validating. Query candidate parcels with $geoIntersects and check positive-area intersections with Turf.
-- [ ] Test pure geometry helpers independently from the database. Include fixtures for identical shapes and containment.
+- [ ] Keep geometry validation to 2–3 small pure helpers (`normalizePolygon`, `validateSimplePolygon`, `hasPositiveOverlap`): accept one simple closed polygon per plot, limit vertices and reject self-intersections, holes, zero area and coordinates outside the demo district.
+- [ ] Use longitude then latitude in GeoJSON. Query candidate parcels with `$geoIntersects` and check positive-area intersections with Turf.
+- [ ] Test the pure geometry helpers independently from the database using `node --test`, including fixtures for identical shapes and containment.
 
 ### Verify output
 
@@ -123,7 +124,8 @@ Eight weeks is a planning estimate for 3–5 hours per study day. Allow extra ti
 
 - [ ] Add GET /parcels with bounding box, code, pagination and a result cap. Return only geometry and code on the general map.
 - [ ] Add owner and staff detail views. Limit buyer access to the relevant transfer summary. Scope every query to the demo session.
-- [ ] Generate mock deed and consent documents from templates. Store versioned snapshots and checksums in MongoDB. Record which version the officer reviewed.
+- [ ] Generate mock deed and consent documents from templates as lightweight JSON/text snapshots with SHA-256 checksums in MongoDB (no PDF libs or disk files). Record which version the officer reviewed.
+- [ ] Add Phase 6 integration tests (`node --test`) and update Postman requests.
 
 ### Verify output
 
@@ -172,14 +174,14 @@ Eight weeks is a planning estimate for 3–5 hours per study day. Allow extra ti
 
 ### Development tasks
 
-- [ ] Write Supertest suites against a real test replica set. Cover every transition with allowed and forbidden roles.
+- [ ] Expand the per-phase `node --test` integration suites against the test replica set to cover every transition with allowed and forbidden roles.
 - [ ] Race 20 different purchase requests for one parcel. Race distinct approvals and dispute creation against approval. Assert valid serialized outcomes.
-- [ ] Save an API collection and a script that starts with fresh fixtures and completes a sale.
+- [ ] Save the API/Postman collection and a script that starts with fresh fixtures and completes a sale.
 
 ### Verify output
 
 - [ ] Exactly one reservation wins. Every completed sale has one ownership event and shares total 10,000.
-- [ ] Run from a clean checkout in CI. Confirm tests cannot connect to the deployed database.
+- [ ] Run the full suite from a clean test database (`MONGO_TEST_URI`). Confirm tests cannot connect to the production/dev database.
 
 ---
 
@@ -189,7 +191,7 @@ Eight weeks is a planning estimate for 3–5 hours per study day. Allow extra ti
 
 ### Development tasks
 
-- [ ] Build role-aware navigation, session expiry handling and a fictional-data banner. Add a role switcher only for isolated demo accounts.
+- [ ] Scaffold a lean React client (Vite) with role-aware navigation, session expiry handling and a fictional-data banner. Wire the role switcher directly to Phase 2's `demoId`-scoped session endpoint.
 - [ ] Use React Leaflet with an included fictional street layer and parcel GeoJSON. Add search, parcel selection, loading, empty and error states.
 - [ ] Build the surveyor drawing form with area preview, owner allocation and server validation feedback. Add the officer draft queue.
 
